@@ -1,8 +1,7 @@
 import express from "express";
+import authcontroller from "../controllers/auth.controller.js";
 const authRouter = express.Router();
 
-authRouter.post("/register", (req, res) => {
-  res.json({ message: "register route works" });
-});
+authRouter.post("/register", authcontroller);
 
 export default authRouter;

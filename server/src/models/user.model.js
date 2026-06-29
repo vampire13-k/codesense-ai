@@ -10,6 +10,7 @@ const userSchema = mongoose.Schema(
     plan: { type: String, enum: ["free", "pro", "team"], default: "free" },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     growthScore: { type: Number, default: 0 },
+    refreshToken:{type:String}
   },
   { timestamps: true },
 );
