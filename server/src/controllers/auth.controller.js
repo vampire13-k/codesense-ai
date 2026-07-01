@@ -1,8 +1,12 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import {
+  generateAccessTokens,
+  generateRefreshToken,
+} from "../utils/generatetokens.js";
 
-const authcontroller = async (req, res) => {
+export const authcontroller = async (req, res) => {
   const username = req.body.name;
   const email = req.body.email;
   const password = req.body.password;
@@ -30,36 +34,66 @@ const authcontroller = async (req, res) => {
   });
   await newUser.save();
 
-  const accessToken = jwt.sign(
-    {
-      userId: newUser._id,
-    },
-    process.env.JWT_ACCESS_SECRET,
-    {
-      expiresIn: process.env.JWT_ACCESS_EXPIRY,
-    },
-  );
-    
-    const refreshToken = jwt.sign(
-      {
-        userId: newUser._id,
-      },
-      process.env.JWT_REFRESH_SECRET,
-      { expiresIn: process.env.JWT_REFRESH_EXPIRY  },
-    );
-    newUser.refreshToken = refreshToken;
-    await newUser.save();
+  const accessToken = await generateAccessTokens(newUser._id);
+  const refreshToken = await generateRefreshToken(newUser._id);
 
-    return res.status(201).json({
-      message: "User registered successfully",
-      accessToken,
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        plan: newUser.plan,
-      },
-    });
+  newUser.refreshToken = refreshToken;
+  await newUser.save();
+
+  return res.status(201).json({
+    message: "User registered successfully",
+    accessToken,
+    user: {
+      id: newUser._id,
+      name: newUser.name,
+      email: newUser.email,
+      plan: newUser.plan,
+    },
+  });
 };
 
-export default authcontroller;
+export const login = async (req, res) => {
+  const email = req.body.email;
+  const password = req.body.password;
+
+  if (!email) {
+    return res.status(401).json({
+      message: "email is required",
+    });
+  }
+
+  if (!password) {
+    return res.status(401).json({
+      message: "password is required",
+    });
+  }
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.status(401).json({ message: "Enter a valid email address" });
+  }
+
+  const hashedPassword = user.password;
+
+  const validPassword = await bcrypt.compare(password, hashedPassword);
+  if (!validPassword) {
+    return res.status(401).json({
+      message: "Enter a valid password",
+    });
+  }
+
+  const accessToken = await generateAccessTokens(user._id);
+  const refreshToken = await generateRefreshToken(user._id);
+  user.refreshToken = refreshToken;
+  await user.save();
+
+  return res.status(200).json({
+    message: "login successfull",
+    accessToken,
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      plan: user.plan,
+    },
+  });
+};
