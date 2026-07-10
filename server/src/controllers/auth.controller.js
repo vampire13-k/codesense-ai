@@ -103,6 +103,7 @@ export const githubAuth = async (req, res) => {
   const URL = `https://github.com/login/oauth/authorize?client_id=${process.env.GITHUB_CLIENT_ID}&scope=user:email`;
   res.redirect(URL);
 };
+
 export const githubCallback = async (req, res) => {
   try {
     const code = req.query.code;
@@ -166,4 +167,42 @@ export const githubCallback = async (req, res) => {
       message: error.message || "GitHub authentication failed",
     });
   }
+};
+
+export const logout = async (req, res) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const user = await User.findById(req.user.userId);
+    user.refreshToken = null;
+    await user.save();
+
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const refresh = async (req, res) => {
+  try {
+     const refreshToken = req.body.refreshToken;
+  if (!refreshToken) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  const user = await User.findOne({ refreshToken });
+  if (!user) {
+    return res.status(401).json({ message: "Invalid refresh token" });
+  }
+  jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+  const accessToken = await generateAccessTokens(user._id);
+  return res.status(200).json({ accessToken });
+  }
+  catch (error)
+  {
+      return res.status(500).json({ message: error.message });
+  }
+  
+ 
 };
