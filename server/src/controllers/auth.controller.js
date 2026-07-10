@@ -5,6 +5,7 @@ import {
   generateAccessTokens,
   generateRefreshToken,
 } from "../utils/generatetokens.js";
+import axios from "axios";
 
 export const authcontroller = async (req, res) => {
   const username = req.body.name;
@@ -96,4 +97,73 @@ export const login = async (req, res) => {
       plan: user.plan,
     },
   });
+};
+
+export const githubAuth = async (req, res) => {
+  const URL = `https://github.com/login/oauth/authorize?client_id=${process.env.GITHUB_CLIENT_ID}&scope=user:email`;
+  res.redirect(URL);
+};
+export const githubCallback = async (req, res) => {
+  try {
+    const code = req.query.code;
+    if (!code) {
+      return res.status(400).json({ message: "Authorization code missing" });
+    }
+
+    const response = await axios.post(
+      "https://github.com/login/oauth/access_token",
+      {
+        client_id: process.env.GITHUB_CLIENT_ID,
+        client_secret: process.env.GITHUB_CLIENT_SECRET,
+        code: code,
+      },
+      { headers: { Accept: "application/json" } },
+    );
+    console.log("response", response);
+
+    const token = response.data.access_token;
+    if (!token) {
+      return res
+        .status(500)
+        .json({ message: "Failed to obtain GitHub access token" });
+    }
+
+    const githubResponse = await axios.get("https://api.github.com/user", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const gitHubUser = githubResponse.data;
+
+    let user = await User.findOne({ githubId: gitHubUser.id });
+
+    if (!user) {
+      user = new User({
+        name: gitHubUser.name || gitHubUser.login,
+        email: gitHubUser.email || null,
+        githubId: gitHubUser.id,
+        avatar: gitHubUser.avatar_url,
+      });
+      await user.save();
+    }
+
+    const accessToken = await generateAccessTokens(user._id);
+    const refreshToken = await generateRefreshToken(user._id);
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    return res.status(200).json({
+      message: "GitHub login successful",
+      accessToken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        plan: user.plan,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message || "GitHub authentication failed",
+    });
+  }
 };
