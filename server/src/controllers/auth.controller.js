@@ -144,7 +144,7 @@ export const githubCallback = async (req, res) => {
         githubId: gitHubUser.id,
         avatar: gitHubUser.avatar_url,
       });
-      await user.save();
+      await user.save(); 
     }
 
     const accessToken = await generateAccessTokens(user._id);
