@@ -2,13 +2,17 @@ import app from "./src/app.js";
 import dotenv from "dotenv";
 import connectDB from "./src/config/db.js";
 import { connectRabbitMQ } from "./src/config/rabbitmq.js";
+import { createServer } from "http";
+import { initSocket } from "./src/config/socket.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 3000;
 
 connectDB();
 connectRabbitMQ();
+const httpServer = createServer(app);
+const io = initSocket(httpServer)
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });

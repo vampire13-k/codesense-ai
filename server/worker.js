@@ -2,16 +2,16 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import connectDB from "./src/config/db.js";
-import REVIEW_QUEUE,  {
- 
+import REVIEW_QUEUE, {
   connectRabbitMQ,
   getChannel,
 } from "./src/config/rabbitmq.js";
 import reviewModel from "./src/models/review.model.js";
 import Groq from "groq-sdk";
+import { io as socketClient } from "socket.io-client";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
+const socket = socketClient("http://localhost:3000");
 const start = async () => {
   await connectDB();
   await connectRabbitMQ();
@@ -86,6 +86,12 @@ Respond ONLY with valid JSON, no markdown backticks, no explanation:
 
         console.log(`Review ${reviewId} completed with score ${result.score}`);
         channel.ack(message);
+        socket.emit("review:completed", {
+          userId: review.userId.toString(),
+          reviewId,
+          score: result.score,
+          issues: result.issues,
+        });
       } catch (error) {
         console.error("Worker error:", error.message);
         if (reviewId) {
