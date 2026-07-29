@@ -1,4 +1,22 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from "axios";
+
+export const initializeAuth = createAsyncThunk(
+  "auth/initialize",
+  async (_, { rejectWithValue }) => {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) {
+      return rejectWithValue("No refresh token");
+    }
+    try {
+      const { data } = await axios.post("http://localhost:3000/api/auth/refresh", { refreshToken });
+      return data;
+    } catch (error) {
+      localStorage.removeItem("refreshToken");
+      return rejectWithValue(error.response?.data?.message || "Failed to refresh token");
+    }
+  }
+);
 
 const authSlice = createSlice({
   name: "auth",
@@ -6,6 +24,7 @@ const authSlice = createSlice({
     user: null,
     accessToken: null,
     isAuthenticated: false,
+    isInitialized: false,
   },
   reducers: {
     setCredentials: (state, action) => {
@@ -18,6 +37,24 @@ const authSlice = createSlice({
       state.accessToken = null;
       state.isAuthenticated = false;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(initializeAuth.pending, (state) => {
+        state.isInitialized = false;
+      })
+      .addCase(initializeAuth.fulfilled, (state, action) => {
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.isAuthenticated = true;
+        state.isInitialized = true;
+      })
+      .addCase(initializeAuth.rejected, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        state.isInitialized = true;
+      });
   },
 });
 
