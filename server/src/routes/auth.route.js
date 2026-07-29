@@ -1,6 +1,6 @@
 import express from "express";
 import {
-  authcontroller,
+  register,
   login,
   githubAuth,
   githubCallback,
@@ -10,7 +10,7 @@ import {
 import { authMiddleWare } from "../middleware/auth.middleware.js";
 const authRouter = express.Router();
 
-authRouter.post("/register", authcontroller);
+authRouter.post("/register", register);
 authRouter.post("/login", login);
 authRouter.get("/github", githubAuth);
 authRouter.get("/github/callback", githubCallback);

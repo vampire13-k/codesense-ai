@@ -7,7 +7,7 @@ import {
 } from "../utils/generatetokens.js";
 import axios from "axios";
 
-export const authcontroller = async (req, res) => {
+export const register = async (req, res) => {
   const username = req.body.name;
   const email = req.body.email;
   const password = req.body.password;
@@ -44,6 +44,7 @@ export const authcontroller = async (req, res) => {
   return res.status(201).json({
     message: "User registered successfully",
     accessToken,
+    refreshToken,
     user: {
       id: newUser._id,
       name: newUser.name,
@@ -90,6 +91,7 @@ export const login = async (req, res) => {
   return res.status(200).json({
     message: "login successfull",
     accessToken,
+    refreshToken,
     user: {
       id: user._id,
       name: user.name,
@@ -144,7 +146,7 @@ export const githubCallback = async (req, res) => {
         githubId: gitHubUser.id,
         avatar: gitHubUser.avatar_url,
       });
-      await user.save(); 
+      await user.save();
     }
 
     const accessToken = await generateAccessTokens(user._id);
@@ -155,6 +157,7 @@ export const githubCallback = async (req, res) => {
     return res.status(200).json({
       message: "GitHub login successful",
       accessToken,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -187,22 +190,26 @@ export const logout = async (req, res) => {
 
 export const refresh = async (req, res) => {
   try {
-     const refreshToken = req.body.refreshToken;
-  if (!refreshToken) {
-    return res.status(401).json({ message: "Unauthorized" });
+    const refreshToken = req.body.refreshToken;
+    if (!refreshToken) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const user = await User.findOne({ refreshToken });
+    if (!user) {
+      return res.status(401).json({ message: "Invalid refresh token" });
+    }
+    jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const accessToken = await generateAccessTokens(user._id);
+    return res.status(200).json({
+      accessToken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        plan: user.plan,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
   }
-  const user = await User.findOne({ refreshToken });
-  if (!user) {
-    return res.status(401).json({ message: "Invalid refresh token" });
-  }
-  jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
-  const accessToken = await generateAccessTokens(user._id);
-  return res.status(200).json({ accessToken });
-  }
-  catch (error)
-  {
-      return res.status(500).json({ message: error.message });
-  }
-  
- 
 };
