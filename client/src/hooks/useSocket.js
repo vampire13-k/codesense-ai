@@ -12,7 +12,7 @@ export const useSocket = () => {
                 withCredentials: true,
                 auth: { token: user.token }
             })
-            socketRef.current.emit('join', user._id)
+            socketRef.current.emit('join', user.id)
         }
         return () => {
             if (socketRef.current) {
