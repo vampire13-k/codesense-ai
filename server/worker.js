@@ -73,7 +73,8 @@ Respond ONLY with valid JSON, no markdown backticks, no explanation:
           temperature: 0.1,
         });
 
-        const raw = response.choices[0].message.content;
+        let raw = response.choices[0].message.content;
+        raw = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
         const result = JSON.parse(raw);
 
         await reviewModel.findByIdAndUpdate(reviewId, {
