@@ -33,7 +33,7 @@ const ScoreRing = ({ score }) => {
                     strokeDasharray={circumference}
                     strokeDashoffset={offset}
                     strokeLinecap="round"
-                    style={{ 
+                    style={{
                         transition: 'stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
                         filter: `drop-shadow(0 0 10px ${glow})`
                     }}
@@ -107,6 +107,9 @@ export const Dashboard = () => {
                     <span className="text-white font-bold tracking-tight text-lg drop-shadow-sm">CodeSense AI</span>
                 </div>
                 <div className="flex items-center gap-5">
+                    <button onClick={() => navigate('/stats')} className="text-gray-400 hover:text-white text-sm transition-colors">
+                        Growth
+                    </button>
                     <div className="flex items-center gap-3 bg-white/5 rounded-full pl-2 pr-4 py-1.5 border border-white/5">
                         {user?.avatar ? (
                             <img src={user.avatar} alt="" className="w-7 h-7 rounded-full border border-white/20" />
@@ -128,7 +131,7 @@ export const Dashboard = () => {
 
             {/* Main Content Area */}
             <div className="relative z-10 flex flex-col lg:flex-row flex-1 overflow-hidden p-4 gap-4 max-w-[1920px] mx-auto w-full">
-                
+
                 {/* Left — Editor Panel */}
                 <div className="flex flex-col w-full lg:w-1/2 bg-slate-900/40 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex-shrink-0">
                     {/* Editor toolbar */}
@@ -150,7 +153,7 @@ export const Dashboard = () => {
                                 ))}
                             </select>
                         </div>
-                        
+
                         <button
                             onClick={handleSubmit}
                             disabled={loading || !code.trim()}
@@ -278,8 +281,8 @@ export const Dashboard = () => {
                                         {review.issues.map((issue, i) => {
                                             const config = SEVERITY_CONFIG[issue.severity] || SEVERITY_CONFIG.suggestion
                                             return (
-                                                <div 
-                                                    key={i} 
+                                                <div
+                                                    key={i}
                                                     className={`border rounded-2xl p-5 backdrop-blur-md transition-all duration-300 cursor-default transform hover:-translate-y-1 ${config.bg} ${config.shadow}`}
                                                 >
                                                     <div className="flex items-start gap-4">
