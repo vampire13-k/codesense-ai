@@ -3,6 +3,7 @@ import cors from "cors";
 import authRouter from "./routes/auth.route.js";
 import Reviewrouter from "./routes/review.route.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
+import organizationRouter from "./routes/organization.route.js";
 
 const app = express();
 
@@ -18,5 +19,6 @@ app.use(
 app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/review", Reviewrouter);
+app.use("/api/org", organizationRouter);
 app.use(errorMiddleware);
 export default app;
