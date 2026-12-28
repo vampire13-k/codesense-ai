@@ -1,5 +1,14 @@
 node_modules/
 dist/
+build/
+coverage/
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+npm-debug.log*
 .vscode/
+.DS_Store
 Thumbs.db
