@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
 export const initializeAuth = createAsyncThunk(
   "auth/initialize",
   async (_, { rejectWithValue }) => {
@@ -9,13 +11,13 @@ export const initializeAuth = createAsyncThunk(
       return rejectWithValue("No refresh token");
     }
     try {
-      const { data } = await axios.post("http://localhost:3000/api/auth/refresh", { refreshToken });
+      const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
       return data;
     } catch (error) {
       localStorage.removeItem("refreshToken");
       return rejectWithValue(error.response?.data?.message || "Failed to refresh token");
     }
-  }
+  },
 );
 
 const authSlice = createSlice({
@@ -32,7 +34,7 @@ const authSlice = createSlice({
       state.accessToken = action.payload.accessToken;
       state.isAuthenticated = true;
     },
-    logout: (state, action) => {
+    logout: (state) => {
       state.user = null;
       state.accessToken = null;
       state.isAuthenticated = false;

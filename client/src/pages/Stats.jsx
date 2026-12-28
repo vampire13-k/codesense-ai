@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 import api from '../services/api'
-import { logout } from '../store/authSlice'
+import Navbar from '../components/Navbar'
 
 const ScoreBadge = ({ score }) => {
     const color = score >= 80 ? 'text-green-400 bg-green-500/10 border-green-500/20'
@@ -51,7 +50,6 @@ export const Stats = () => {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const navigate = useNavigate()
-    const dispatch = useDispatch()
 
     useEffect(() => {
         const fetchData = async () => {
@@ -62,8 +60,8 @@ export const Stats = () => {
                     api.get('/review/stats'),
                     api.get('/review/history')
                 ])
-                setStats(statsRes.data.stats)
-                setHistory(historyRes.data.history)
+                setStats(statsRes.data.stats || [])
+                setHistory(historyRes.data.history || [])
             } catch (error) {
                 setError(error.response?.data?.message || 'Failed to load stats')
             } finally {
@@ -72,12 +70,6 @@ export const Stats = () => {
         }
         fetchData()
     }, [])
-
-    const handleLogout = () => {
-        dispatch(logout())
-        localStorage.removeItem('refreshToken')
-        navigate('/login')
-    }
 
     const totalReviews = stats.reduce((sum, s) => sum + s.count, 0)
     const avgScore = stats.length
@@ -93,11 +85,12 @@ export const Stats = () => {
         reviews: s.count
     }))
 
-    // Category breakdown from history
     const categoryMap = {}
     history.forEach(review => {
         review.issues?.forEach(issue => {
-            categoryMap[issue.category] = (categoryMap[issue.category] || 0) + 1
+            if (issue.category) {
+                categoryMap[issue.category] = (categoryMap[issue.category] || 0) + 1
+            }
         })
     })
     const categoryData = Object.entries(categoryMap)
@@ -105,39 +98,11 @@ export const Stats = () => {
         .sort((a, b) => b.count - a.count)
         .slice(0, 6)
 
-    const SEVERITY_CONFIG = {
-        critical: { color: 'text-red-400', dot: 'bg-red-400' },
-        warning: { color: 'text-amber-400', dot: 'bg-amber-400' },
-        suggestion: { color: 'text-blue-400', dot: 'bg-blue-400' },
-    }
-
     return (
-        <div className="min-h-screen bg-gray-950">
-
-            {/* Navbar */}
-            <nav className="border-b border-gray-800 bg-gray-900 px-6 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Back
-                    </button>
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-violet-600 rounded-lg flex items-center justify-center">
-                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                            </svg>
-                        </div>
-                        <span className="text-white font-semibold">Growth Tracker</span>
-                    </div>
-                </div>
-                <button onClick={handleLogout} className="text-gray-500 hover:text-white text-sm transition-colors">
-                    Sign out
-                </button>
-            </nav>
-
+        <div className="min-h-screen bg-gray-950 font-sans">
+            <Navbar />
             <div className="max-w-6xl mx-auto px-6 py-8">
+
 
                 {loading && (
                     <div className="flex items-center justify-center h-64">

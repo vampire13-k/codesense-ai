@@ -3,10 +3,13 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Stats from "./pages/Stats";
+import ReviewDetails from "./pages/ReviewDetails";
+import Organization from "./pages/Organization";
+import Room from "./pages/Room";
+import Billing from "./pages/Billing";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PublicRoute } from "./components/PublicRoute";
 import { AuthProvider } from "./components/AuthProvider";
-import Billing from "./pages/Billing";
 
 function App() {
   return (
@@ -50,6 +53,42 @@ function App() {
           />
 
           <Route
+            path="/review/:reviewId"
+            element={
+              <ProtectedRoute>
+                <ReviewDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/organization"
+            element={
+              <ProtectedRoute>
+                <Organization />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/org/join/:token"
+            element={
+              <ProtectedRoute>
+                <Organization />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/room/:roomId"
+            element={
+              <ProtectedRoute>
+                <Room />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/billing"
             element={
               <ProtectedRoute>
@@ -66,3 +105,4 @@ function App() {
 }
 
 export default App;
+

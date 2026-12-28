@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { store } from "../store/store";
 import { setCredentials } from "../store/authSlice";
+import Navbar from "../components/Navbar";
 
 const PLANS = [
   {
@@ -60,7 +60,6 @@ const PLANS = [
 
 const Billing = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -117,55 +116,9 @@ const Billing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      {/* Navbar */}
-      <nav className="border-b border-gray-800 bg-gray-900 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back
-          </button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-violet-600 rounded-lg flex items-center justify-center">
-              <svg
-                className="w-4 h-4 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                />
-              </svg>
-            </div>
-            <span className="text-white font-semibold">Billing</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-gray-500 text-sm">Current plan:</span>
-          <span className="text-violet-400 text-sm font-medium capitalize">
-            {user?.plan || "free"}
-          </span>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gray-950 font-sans">
+      <Navbar />
+
 
       <div className="max-w-5xl mx-auto px-6 py-12">
         {/* Header */}
