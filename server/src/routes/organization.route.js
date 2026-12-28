@@ -3,17 +3,28 @@ import {
   createOrganization,
   getOrg,
   getOrgStats,
+  getUserOrgs,
   invite,
   joinOrg,
 } from "../controllers/organization.controller.js";
 import { authMiddleWare } from "../middleware/auth.middleware.js";
+import {
+  validateBody,
+  validateOrgCreate,
+} from "../middleware/validate.middleware.js";
+
 const organizationRouter = express.Router();
 
-// specific first
-organizationRouter.post("/create", authMiddleWare, createOrganization);
+organizationRouter.post(
+  "/create",
+  authMiddleWare,
+  validateBody(validateOrgCreate),
+  createOrganization,
+);
+organizationRouter.get("/my-orgs", authMiddleWare, getUserOrgs);
 organizationRouter.post("/join/:token", authMiddleWare, joinOrg);
-// dynamic last
 organizationRouter.get("/:id", authMiddleWare, getOrg);
 organizationRouter.post("/:orgId/invite", authMiddleWare, invite);
 organizationRouter.get("/:id/stats", authMiddleWare, getOrgStats);
+
 export default organizationRouter;
